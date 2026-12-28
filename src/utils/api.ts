@@ -1,6 +1,12 @@
+import { Platform } from 'react-native';
 import { LeaderboardEntry, GameMode, Difficulty } from '../types';
 
-const API_URL = 'https://h.madrzak.pl/snakescores/api.php';
+export const SERVER_URL = 'https://snake.labmode.pl';
+const API_URL = `${SERVER_URL}/snakemultiplayer/wynik`;
+
+// The server blocks clients that send no User-Agent, so always send our own
+const APP_VERSION = '1.2.0';
+export const USER_AGENT = `SnakeMultiplayer/${APP_VERSION} (${Platform.OS === 'ios' ? 'iOS' : 'Android'})`;
 
 export const fetchLeaderboard = async (
   mode?: GameMode | null,
@@ -12,7 +18,7 @@ export const fetchLeaderboard = async (
     if (difficulty) params.append('difficulty', difficulty);
 
     const url = params.toString() ? `${API_URL}?${params}` : API_URL;
-    const response = await fetch(url);
+    const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
 
     if (!response.ok) {
       throw new Error('Network response was not ok');
@@ -35,7 +41,7 @@ export const submitScore = async (
   try {
     const response = await fetch(API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'User-Agent': USER_AGENT },
       body: JSON.stringify({ nickname, score, mode, difficulty }),
     });
 

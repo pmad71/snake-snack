@@ -1,8 +1,7 @@
 import { io, Socket } from 'socket.io-client';
 import { Direction, GameMode, Difficulty } from '../types';
+import { SERVER_URL, USER_AGENT } from './api';
 
-// Production server
-const SERVER_URL = 'https://h.madrzak.pl';
 const SOCKET_PATH = '/snakemultiplayer/socket.io/';
 
 export interface GameSettings {
@@ -58,15 +57,18 @@ class SocketManager {
 
       this.socket = io(SERVER_URL, {
         path: SOCKET_PATH,
-        transports: ['polling', 'websocket'],
+        // WebSocket only: the server does not accept the polling transport
+        transports: ['websocket'],
+        // The server blocks clients that send no User-Agent
+        extraHeaders: { 'User-Agent': USER_AGENT },
         autoConnect: true,
         reconnection: true,
+        // Retry with a growing delay (2s, 4s, 8s... up to 30s), not every second
         reconnectionAttempts: 10,
-        reconnectionDelay: 1000,
-        reconnectionDelayMax: 5000,
+        reconnectionDelay: 2000,
+        reconnectionDelayMax: 30000,
         timeout: 20000,
         forceNew: true,
-        upgrade: true,
       });
 
       let hasResolved = false;
